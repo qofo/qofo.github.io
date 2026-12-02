@@ -2,6 +2,7 @@
 title: "감시 데몬이 지키지 못한 것: 원인 분석과 재설계"
 slug: "supervisor-postmortem"
 date: 2026-09-18
+lastmod: 2026-12-02
 weight: 6
 series: ["스마트폰으로 서버 만들기"]
 categories: ["인프라", "폰 홈서버"]
@@ -56,7 +57,7 @@ ngrok Tunnel: [STOPPED]
 로그에 흔적이 남아 있었다.
 
 ```
-t=2026-09-17T13:39:44+0000 lvl=info msg="started tunnel" url=https://daringly-marrow-penny.ngrok-free.dev
+t=2026-09-17T13:39:44+0000 lvl=info msg="started tunnel" url=https://<고정-이름>.ngrok-free.dev
 t=2026-09-17T13:39:54+0000 lvl=info msg="INFO received stop request obj=app stopReq=\"{err:<nil> restart:false}\""
 ```
 
@@ -257,7 +258,7 @@ agy -p "<리뷰 프롬프트>" --mode plan
 ```
 Supervisor:   [RUNNING] (PID 31737) - detached
 Blog Server:  [RUNNING] (PID 1192) - port 8080, HTTP 200
-ngrok Tunnel: [RUNNING] (PID 1194) - https://daringly-marrow-penny.ngrok-free.dev
+ngrok Tunnel: [RUNNING] (PID 1194) - https://<고정-이름>.ngrok-free.dev
 Auto-start:   [ENABLED]
 ```
 

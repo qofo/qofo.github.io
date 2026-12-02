@@ -2,6 +2,7 @@
 title: "살아 있지만 일하지 않는 프로세스: 재부팅 후 멈춘 ngrok과 능동 헬스체크"
 slug: "hung-ngrok-health-checks"
 date: 2026-09-19
+lastmod: 2026-12-02
 weight: 7
 series: ["스마트폰으로 서버 만들기"]
 categories: ["인프라", "폰 홈서버"]
@@ -26,7 +27,7 @@ ngrok은 기동하면서 몇 줄의 로그를 남긴다. 정상적인 기동은 
 14:10:26 msg="FIPS 140 mode" enabled=false
 14:10:26 msg="starting web service" obj=web          ← 로컬 관리 API(4040) 열림
 14:10:27 msg="client session established"            ← ngrok 서버와 연결
-14:10:27 msg="started tunnel" url=https://daringly-marrow-penny.ngrok-free.dev
+14:10:27 msg="started tunnel" url=https://<고정-이름>.ngrok-free.dev
 ```
 
 설정을 읽고, 로컬 관리 API를 열고, 서버에 붙어 터널을 연다. 2초면 끝난다. 문제의 재부팅 직후 로그는 이랬다.
@@ -126,7 +127,7 @@ spawn() {
 13:53:57 msg="no configuration paths supplied"       ← 감시 데몬이 강제로 교체
 13:53:58 msg="starting web service" obj=web
 13:53:58 msg="client session established"
-13:53:59 msg="started tunnel" url=https://daringly-marrow-penny.ngrok-free.dev
+13:53:59 msg="started tunnel" url=https://<고정-이름>.ngrok-free.dev
 ```
 
 두 번째로 띄운 ngrok은 2초 만에 터널을 열었다. 부팅 직후 첫 기동만 멈추고, 1분 뒤의 두 번째 기동은 멀쩡하다. DNS가 풀리는데도 멈췄으니 "네트워크가 덜 준비됐다"는 가설로는 설명되지 않는다. 멈추는 지점도 걸린다. 로그 순서로 보면 로컬 관리 API를 열기 전, 그러니까 외부 서버에 붙는 단계보다 앞이다.

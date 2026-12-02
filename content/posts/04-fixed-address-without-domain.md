@@ -2,7 +2,7 @@
 title: "도메인 없이 고정 주소 갖기: Cloudflare, DuckDNS, ngrok 실전 비교"
 slug: "fixed-address-without-domain"
 date: 2026-09-17
-lastmod: 2026-09-18
+lastmod: 2026-12-02
 weight: 4
 series: ["스마트폰으로 서버 만들기"]
 categories: ["인프라", "폰 홈서버"]
@@ -11,6 +11,8 @@ description: "결론부터 쓰면 ngrok의 무료 고정 도메인을 채택했�
 legacy_id: "04_permanent_tunneling_and_domain_strategy"
 ---
 결론부터 쓰면 ngrok의 무료 고정 도메인을 채택했다. 개인 도메인을 사지 않고, 공유기를 건드리지 않고, 폰이 어느 망에 붙어 있든 같은 주소로 열리는 방식은 이것뿐이었다.
+
+> 이 글에 나오는 ngrok 주소는 `<고정-이름>`으로 가렸다.
 
 [2편](02-stdlib-python-blog.md)에서 쓴 Cloudflare Quick Tunnel은 주소가 무작위로 발급되고 재시작할 때마다 바뀐다. 블로그라면 어제 공유한 링크가 오늘도 열려야 한다. 아래 세 가지를 차례로 구현했고 두 번 실패했다.
 
@@ -35,7 +37,7 @@ INF  Registered tunnel connection location=icn01 protocol=quic
 
 막힌 지점은 Public Hostname이다. 터널에 공개 주소를 연결하려면 **Cloudflare 네임서버로 위임된 본인 소유의 도메인**이 있어야 한다. `*.duckdns.org`나 `*.ts.net` 같은 무료 서브도메인은 네임서버 권한을 넘겨받을 수 없어 등록 자체가 불가능하다. "도메인을 사지 않는다"는 조건과 정면으로 충돌한다.
 
-> **정리하지 않은 설정이 남았다.** ngrok으로 갈아탄 뒤에도 Cloudflare 대시보드의 터널 설정에는 `blog.daringly-marrow-penny.ngrok-free.dev`라는 호스트네임이 남아 있었다. 소유하지 않은 ngrok 도메인을 Cloudflare 터널의 목적지로 지정한 셈이라 동작할 수 없는 설정이다. 며칠 뒤 로그를 훑다가 발견했다. 쓰지 않기로 한 서비스는 설정까지 지워야 한다.
+> **정리하지 않은 설정이 남았다.** ngrok으로 갈아탄 뒤에도 Cloudflare 대시보드의 터널 설정에는 `blog.<고정-이름>.ngrok-free.dev`라는 호스트네임이 남아 있었다. 소유하지 않은 ngrok 도메인을 Cloudflare 터널의 목적지로 지정한 셈이라 동작할 수 없는 설정이다. 며칠 뒤 로그를 훑다가 발견했다. 쓰지 않기로 한 서비스는 설정까지 지워야 한다.
 
 ## 시도 2: DuckDNS + 포트포워딩 — 도메인은 공유기까지만 안내한다
 
@@ -68,7 +70,7 @@ agent:
 
 ```bash
 /usr/local/bin/ngrok http 8080 \
-    --url https://daringly-marrow-penny.ngrok-free.dev \
+    --url https://<고정-이름>.ngrok-free.dev \
     --pooling-enabled \
     --log stdout
 ```
@@ -80,7 +82,7 @@ agent:
 재시작을 빠르게 반복하면 이 오류가 난다.
 
 ```
-failed to start tunnel: The endpoint 'https://daringly-marrow-penny.ngrok-free.dev'
+failed to start tunnel: The endpoint 'https://<고정-이름>.ngrok-free.dev'
 is already online. ... ERR_NGROK_334
 ```
 
@@ -91,7 +93,7 @@ is already online. ... ERR_NGROK_334
 ngrok 무료 플랜은 브라우저로 들어온 방문자에게 경고 페이지를 먼저 보여 준다. 같은 주소를 두 방식으로 요청하면 차이가 분명하다.
 
 ```bash
-$ curl -s -o /dev/null -w "%{http_code} %{size_download}\n" https://daringly-marrow-penny.ngrok-free.dev/
+$ curl -s -o /dev/null -w "%{http_code} %{size_download}\n" https://<고정-이름>.ngrok-free.dev/
 200 39813        # 블로그 본문
 
 $ curl -s -A "Mozilla/5.0 (Linux; Android 14) ... Chrome/140.0" ... 
